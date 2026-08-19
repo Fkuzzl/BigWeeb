@@ -2,14 +2,13 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "bigweeb",
   "pages_build_output_dir": "./dist",
-  "compatibility_date": "2026-08-20",
+  "compatibility_date": "2026-08-19",
   "compatibility_flags": ["nodejs_compat"],
   "send_metrics": false,
   "kv_namespaces": [
     {
       "binding": "STRESS_INDEX",
-      "id": "d60e393bf7d842c99e9c46ead14e1788",
-      "remote": true
+      "id": "d60e393bf7d842c99e9c46ead14e1788"
     }
   ]
 }
