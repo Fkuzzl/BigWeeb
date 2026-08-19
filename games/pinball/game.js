@@ -3,7 +3,7 @@ import {buttonControls, setupGame} from '../shared-game.js';
 const held = {left:false,right:false};
 buttonControls(document.getElementById('touch-controls'), (direction) => {
   if (direction === 'left' || direction === 'right') pulse(direction);
-});
+}, ['left', 'right']);
 window.addEventListener('keydown', (event) => {
   if (event.key === 'ArrowLeft' || event.key === 'a') { held.left=true; event.preventDefault(); }
   if (event.key === 'ArrowRight' || event.key === 'd') { held.right=true; event.preventDefault(); }

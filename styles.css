@@ -6,3 +6,6 @@
 
 .hero{grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr);gap:78px;align-items:end}.hero-thought{position:relative;padding-left:28px}.hero-thought:before{content:"";position:absolute;left:0;top:2px;width:3px;height:64px;background:var(--orange)}.daily-quote{margin:0}.daily-quote p{font:normal clamp(44px,6.4vw,88px)/.96 Georgia,serif;letter-spacing:-.06em;max-width:850px;margin:0}.daily-quote footer{margin-top:24px;color:#57534d;font-size:13px}.daily-quote cite{font-style:normal}.quote-source{display:inline-block;margin-top:18px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.12em;border-bottom:1px solid var(--line)}.quote-source:hover,.quote-source:focus-visible{color:var(--orange)}.hero-copy{max-width:360px}.hero-copy p{margin:0}.hero-copy .hero-note{margin-top:20px;padding-top:16px;border-top:1px solid var(--line);color:var(--ink);font:italic 17px/1.45 Georgia,serif}
 @media(max-width:720px){.hero-thought{padding-left:18px}.hero-thought:before{height:48px}.daily-quote p{font-size:clamp(42px,13vw,58px);line-height:.98}.hero-copy{margin-top:48px;max-width:none}}
+
+@media(max-width:720px){.wordmark,.nav nav a{display:inline-flex;align-items:center;min-height:44px}.nav nav a{padding:0 2px}}
+@media(max-width:420px){.nav nav{gap:0 4px;max-width:202px}}

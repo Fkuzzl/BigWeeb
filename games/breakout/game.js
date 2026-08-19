@@ -1,7 +1,7 @@
 import {buttonControls, setupGame} from '../shared-game.js';
 
 const keys={left:false,right:false};
-buttonControls(document.getElementById('touch-controls'),(direction)=>{keys.left=direction==='left';keys.right=direction==='right';setTimeout(()=>{keys.left=false;keys.right=false;},120);});
+buttonControls(document.getElementById('touch-controls'),(direction)=>{keys.left=direction==='left';keys.right=direction==='right';setTimeout(()=>{keys.left=false;keys.right=false;},120);},['left','right']);
 window.addEventListener('keydown',(event)=>{if(event.key==='ArrowLeft'||event.key==='a')keys.left=true;if(event.key==='ArrowRight'||event.key==='d')keys.right=true;});
 window.addEventListener('keyup',(event)=>{if(event.key==='ArrowLeft'||event.key==='a')keys.left=false;if(event.key==='ArrowRight'||event.key==='d')keys.right=false;});
 
