@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">BigWeeb BW monogram</title>
+  <rect width="64" height="64" rx="6" fill="#242320"/>
+  <path d="M8 8h4v48H8z" fill="#d76336"/>
+  <text x="20" y="31" fill="#f3efe5" font-family="Georgia,serif" font-size="25" font-weight="700">B</text>
+  <text x="30" y="52" fill="#83a0b0" font-family="Georgia,serif" font-size="25" font-style="italic" font-weight="700">W</text>
+</svg>

@@ -4,6 +4,8 @@ An editorial Cloudflare Pages portfolio that presents selected public GitHub dat
 
 The homepage retrieves one quote of the day through a server-side Pages Function. Visitors contact only BigWeeb; the Function requests ZenQuotes, validates a bounded JSON response, and caches the public quote until the next UTC day. The required ZenQuotes attribution remains visible beside the quotation.
 
+BigWeeb includes a local favicon, touch icon, canonical URL, and a 1200 × 630 social card. Link previews use only repository-owned assets and do not add analytics or third-party browser scripts.
+
 The homepage also contains a read-only Stress Index synchronized from the local Codex weekly usage limit. Its public API exposes only a derived percentage and update time. Codex authentication, reset times, and account details remain on the local machine and are never stored in this repository or sent to the browser.
 
 ## Local GitHub configuration
