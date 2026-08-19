@@ -3,7 +3,7 @@ import {json} from '../shared/github.js';
 const KEY = 'codex-weekly';
 
 export async function onRequestGet(context) {
-  if (!context.env.STRESS_INDEX?.get) return json({available:false}, 200, {'cache-control':'public, max-age=300, s-maxage=3600'});
+  if (!context.env.STRESS_INDEX?.get) return json({available:false}, 200, {'cache-control':'public, max-age=60, s-maxage=300'});
 
   try {
     const record = await context.env.STRESS_INDEX.get(KEY, {type:'json', cacheTtl:60});
@@ -18,7 +18,7 @@ export async function onRequestGet(context) {
       stressIndex,
       remainingPercent:100 - stressIndex,
       updatedAt:new Date(updatedAt).toISOString(),
-    }, 200, {'cache-control':'public, max-age=300, s-maxage=3600'});
+    }, 200, {'cache-control':'public, max-age=60, s-maxage=300'});
   } catch (error) {
     console.error(JSON.stringify({event:'stress_index_failure', message:error?.message || 'Unknown error'}));
     return json({error:'Stress index is unavailable'}, 503);

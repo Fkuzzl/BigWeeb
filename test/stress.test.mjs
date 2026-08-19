@@ -5,6 +5,7 @@ import {onRequestGet} from '../functions/api/stress.js';
 test('stress endpoint publishes only the derived public reading', async () => {
   const response = await onRequestGet({env:{STRESS_INDEX:{get:async()=>({usedPercent:28.4,updatedAt:'2026-08-19T10:00:00Z',privateField:'hidden'})}}});
   assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'public, max-age=60, s-maxage=300');
   assert.deepEqual(await response.json(), {stressIndex:28,remainingPercent:72,updatedAt:'2026-08-19T10:00:00.000Z'});
 });
 

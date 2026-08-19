@@ -77,7 +77,9 @@ Install or update the Windows task that runs once per hour:
 npm.cmd run stress:task:install
 ```
 
-The installer performs one successful sync before registering the task. It runs only while this Windows user is logged in, because it relies on that user's existing Codex and Wrangler sessions. Failed runs do not overwrite the last successful KV value. The public KV record contains only `usedPercent` and `updatedAt`.
+The installer performs one successful sync before registering the task. It runs only while this Windows user is logged in, because it relies on that user's existing Codex and Wrangler sessions. Each run resolves the current Codex executable from the installed Windows app package instead of retaining a version-specific app path or depending on an interactive shell alias. Failed runs do not overwrite the last successful KV value. The public KV record contains only `usedPercent` and `updatedAt`.
+
+Task results are recorded locally at `%LOCALAPPDATA%\BigWeeb\stress-sync.log`; the log is not part of the repository or website. If a run reports Cloudflare authentication error `10000`, refresh Wrangler with `npm.cmd exec wrangler -- login`, then reinstall the task.
 
 ## Runtime behavior
 

@@ -1,6 +1,7 @@
 const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
 const formatDate = (value) => value ? new Intl.DateTimeFormat(undefined, {year:'numeric', month:'short', day:'numeric'}).format(new Date(value)) : 'Recently updated';
+const formatDateTime = (value) => value ? new Intl.DateTimeFormat(undefined, {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'}).format(new Date(value)) : 'recently';
 
 function renderQuote(data) {
   const quote = $('#quote-text');
@@ -53,7 +54,11 @@ function renderStress(data) {
   meter.setAttribute('aria-valuetext', `${rounded} out of 100, ${description}`);
   $('#stress-value').textContent = `${rounded}`;
   $('#stress-message').innerHTML = `<strong>${escapeHtml(description)}.</strong> ${remaining}% of the weekly allowance remains.`;
-  $('#stress-freshness').textContent = data.updatedAt ? `Updated ${formatDate(data.updatedAt)}` : 'Recently updated';
+  const updatedTime = Date.parse(data.updatedAt);
+  const isStale = Number.isFinite(updatedTime) && Date.now() - updatedTime > 2.5 * 60 * 60 * 1000;
+  $('#stress-freshness').textContent = data.updatedAt
+    ? `${isStale ? 'Stale · last sync' : 'Updated'} ${formatDateTime(data.updatedAt)}`
+    : 'Recently updated';
 }
 
 function renderStack(data) {
