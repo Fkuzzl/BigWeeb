@@ -2,7 +2,7 @@
 
 An editorial Cloudflare Pages portfolio that presents selected public GitHub data and five self-contained browser games. It intentionally excludes email, location, company, follower counts, organizations, private repository names, and contact forms.
 
-The homepage also contains a read-only stress-index note for a future local Codex usage synchronizer. Its public API exposes only a derived percentage and update time. Codex authentication and account details remain on the local machine and are never stored in this repository or sent to the browser.
+The homepage also contains a read-only Stress Index synchronized from the local Codex weekly usage limit. Its public API exposes only a derived percentage and update time. Codex authentication, reset times, and account details remain on the local machine and are never stored in this repository or sent to the browser.
 
 ## Local GitHub configuration
 
@@ -50,6 +50,30 @@ Before the production deployment, open the Pages project and go to **Settings â†
 3. Trigger a new deployment after saving the values.
 
 `wrangler.jsonc` is the version-controlled Pages configuration. `.dev.vars` is local-only. Cloudflare stores the production token as an encrypted secret and exposes it only to server-side Functions.
+
+## Hourly Stress Index
+
+The `STRESS_INDEX` KV binding in `wrangler.jsonc` points to the remote BigWeeb namespace. The namespace ID is safe to commit; it is not a credential. Wrangler authentication and Codex authentication remain in the current Windows user profile.
+
+Test a read without writing:
+
+```powershell
+npm.cmd run stress:sync:dry
+```
+
+Write the current weekly percentage to remote KV:
+
+```powershell
+npm.cmd run stress:sync
+```
+
+Install or update the Windows task that runs once per hour:
+
+```powershell
+npm.cmd run stress:task:install
+```
+
+The installer performs one successful sync before registering the task. It runs only while this Windows user is logged in, because it relies on that user's existing Codex and Wrangler sessions. Failed runs do not overwrite the last successful KV value. The public KV record contains only `usedPercent` and `updatedAt`.
 
 ## Runtime behavior
 

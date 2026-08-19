@@ -7,7 +7,10 @@
     "build": "node scripts/build.mjs",
     "check": "node scripts/check.mjs && node --test",
     "dev": "npm run build && wrangler pages dev dist",
-    "deploy": "npm run check && npm run build && wrangler pages deploy dist"
+    "deploy": "npm run check && npm run build && wrangler pages deploy dist",
+    "stress:sync": "node scripts/sync-codex-stress.mjs",
+    "stress:sync:dry": "node scripts/sync-codex-stress.mjs --dry-run",
+    "stress:task:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-stress-task.ps1"
   },
   "devDependencies": {
     "wrangler": "latest"
