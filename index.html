@@ -3,14 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A quiet project archive with selected work, GitHub activity, technology notes, and small browser games.">
-  <title>Selected Work — Project Archive</title>
+  <meta name="description" content="BigWeeb is a living archive of public projects, GitHub activity, technology notes, and small browser games.">
+  <title>BigWeeb — Projects, Notes, and Small Games</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="site-header"><div class="page-width nav"><a class="wordmark" href="#top">Selected Work</a><nav aria-label="Primary navigation"><a href="#profile">Profile</a><a href="#stress">Stress</a><a href="#stack">Stack</a><a href="#work">Work</a><a href="games/">Games</a></nav></div></header>
+  <header class="site-header"><div class="page-width nav"><a class="wordmark" href="#top">BigWeeb</a><nav aria-label="Primary navigation"><a href="#profile">Profile</a><a href="#stress">Stress</a><a href="#stack">Stack</a><a href="#work">Work</a><a href="games/">Games</a></nav></div></header>
   <main id="top" class="page-width">
-    <section class="hero"><div><p class="eyebrow">An evolving project archive</p><h1>Things made with care, and what they taught.</h1></div><p class="hero-copy"><strong>About this collection</strong>Selected experiments, systems, and visual studies. The page updates from public GitHub information while keeping the presentation deliberately human and quiet.</p></section>
+    <section class="hero" aria-labelledby="quote-text">
+      <div class="hero-thought">
+        <p class="eyebrow">A thought for <time id="quote-date">today</time></p>
+        <blockquote class="daily-quote" aria-live="polite" aria-busy="true">
+          <p id="quote-text">A thought is arriving.</p>
+          <footer id="quote-credit" hidden>— <cite id="quote-author"></cite></footer>
+        </blockquote>
+        <a id="quote-source" class="quote-source" href="https://zenquotes.io/" target="_blank" rel="noreferrer" hidden>Daily quote via ZenQuotes ↗</a>
+      </div>
+      <div class="hero-copy">
+        <strong>About this collection</strong>
+        <p>BigWeeb is a living index of things built, tested, and occasionally broken on purpose. It follows the public work as it changes: recent repositories, the languages that shape them, and a small arcade for ideas that deserve to stay playful.</p>
+        <p class="hero-note">GitHub supplies the facts; the layout gives them room to breathe.</p>
+      </div>
+    </section>
 
     <section id="profile" class="profile-section section-rule" aria-labelledby="profile-title">
       <div class="section-label"><span id="profile-title">GitHub profile</span><span id="profile-state">Loading profile</span></div>
@@ -36,7 +50,7 @@
 
     <section class="games-teaser section-rule" aria-labelledby="games-title"><div><p class="eyebrow">A small arcade below the archive</p><h2 id="games-title" class="section-title">Five ways to take a break.</h2><p class="section-copy">Short, self-contained games built into the same quiet space. No account, score table, or tracking required.</p></div><a class="round-link" href="games/" aria-label="Open the game collection">Explore games <span>↗</span></a></section>
   </main>
-  <footer class="page-width site-footer"><span>Selected Work · A public project archive</span><span>No private data is displayed here.</span></footer>
+  <footer class="page-width site-footer"><span>BigWeeb · A public project archive</span><span>No private data is displayed here.</span></footer>
   <script src="app.js" defer></script>
 </body>
 </html>

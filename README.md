@@ -2,6 +2,8 @@
 
 An editorial Cloudflare Pages portfolio that presents selected public GitHub data and five self-contained browser games. It intentionally excludes email, location, company, follower counts, organizations, private repository names, and contact forms.
 
+The homepage retrieves one quote of the day through a server-side Pages Function. Visitors contact only BigWeeb; the Function requests ZenQuotes, validates a bounded JSON response, and caches the public quote until the next UTC day. The required ZenQuotes attribution remains visible beside the quotation.
+
 The homepage also contains a read-only Stress Index synchronized from the local Codex weekly usage limit. Its public API exposes only a derived percentage and update time. Codex authentication, reset times, and account details remain on the local machine and are never stored in this repository or sent to the browser.
 
 ## Local GitHub configuration
@@ -80,6 +82,7 @@ The installer performs one successful sync before registering the task. It runs 
 - Profile data is fresh for one hour.
 - Repository data is fresh for fifteen minutes.
 - Contributions and language statistics are fresh for one hour.
+- The daily quotation changes once per UTC day and falls back to a quiet local message if its provider is unavailable.
 - A successful response can remain available as a stale fallback for up to seven days if GitHub is temporarily unavailable.
 - Language statistics use paginated GraphQL requests rather than one REST request per repository, keeping external subrequests bounded for Cloudflare Pages Functions.
 - If no cached data exists, the page shows a quiet unavailable state instead of invented content.

@@ -30,6 +30,7 @@ let browser;
   if (bodyText.length<200) throw new Error('Homepage did not render meaningful content.');
   errors.length=0;
 
+  await page.route('**/api/quote',route=>route.fulfill({json:{available:true,quote:'A public test quotation.',author:'Test Author',date:'2026-08-20',sourceUrl:'https://zenquotes.io/'}}));
   await page.route('**/api/profile',route=>route.fulfill({json:{login:'test-user',avatarUrl:'/assets/projects/FEN-HOU-LA.webp',bio:'Public test biography',profileUrl:'https://github.com/test-user'}}));
   await page.route('**/api/contributions',route=>route.fulfill({json:{totalContributions:1,period:'Public activity',days:[{date:'2026-08-19',count:1,level:1}]}}));
   await page.route('**/api/stress',route=>route.fulfill({json:{stressIndex:28,remainingPercent:72,updatedAt:'2026-08-19T10:00:00Z'}}));
@@ -37,6 +38,8 @@ let browser;
   await page.route('**/api/repos',route=>route.fulfill({json:{repositories:[1,2,3].map((number)=>({name:number===1?'FEN-HOU-LA':`Project-${number}`,description:'A public project description.',htmlUrl:'https://github.com/test-user/project',language:'JavaScript',updatedAt:'2026-08-19T00:00:00Z',image:'/assets/projects/FEN-HOU-LA.webp'}))}}));
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('.project').first().waitFor();
+  if (await page.locator('#quote-text').textContent()!=='A public test quotation.') throw new Error('Daily quote did not render.');
+  if (await page.title()!=='BigWeeb — Projects, Notes, and Small Games') throw new Error('BigWeeb page title is incorrect.');
   if (await page.locator('#stress-value').textContent()!=='28') throw new Error('Stress index did not render.');
   const cover=await page.locator('.project-cover').first().boundingBox();
   const image=await page.locator('.project-cover img').first().boundingBox();

@@ -21,6 +21,7 @@ let browser;
   await page.waitForFunction(()=>document.querySelectorAll('.project').length===3);
   await page.waitForFunction(()=>document.querySelectorAll('.stack-row').length>0);
   await page.waitForFunction(()=>document.querySelectorAll('.contribution-day').length>0);
+  await page.waitForFunction(()=>document.querySelector('#quote-credit')?.hidden===false);
   await page.waitForFunction(()=>{const image=document.querySelector('#profile-avatar');return image&&!image.hidden&&image.complete&&image.naturalWidth>0;},null,{timeout:10000}).catch(()=>{});
 
   const counts={projects:await page.locator('.project').count(),languages:await page.locator('.stack-row').count(),contributionDays:await page.locator('.contribution-day').count()};

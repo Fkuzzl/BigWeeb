@@ -2,6 +2,26 @@ const $ = (selector) => document.querySelector(selector);
 const escapeHtml = (value = '') => String(value).replace(/[&<>'"]/g, (character) => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character]));
 const formatDate = (value) => value ? new Intl.DateTimeFormat(undefined, {year:'numeric', month:'short', day:'numeric'}).format(new Date(value)) : 'Recently updated';
 
+function renderQuote(data) {
+  const quote = $('#quote-text');
+  quote.closest('blockquote').setAttribute('aria-busy', 'false');
+  if (!data?.available || !data.quote || !data.author) {
+    quote.textContent = 'The daily thought is taking a quiet pause.';
+    return;
+  }
+  quote.textContent = data.quote;
+  $('#quote-author').textContent = data.author;
+  $('#quote-credit').hidden = false;
+  const date = $('#quote-date');
+  if (data.date) {
+    date.dateTime = data.date;
+    date.textContent = new Intl.DateTimeFormat(undefined, {weekday:'long', month:'long', day:'numeric', timeZone:'UTC'}).format(new Date(`${data.date}T00:00:00Z`));
+  }
+  const source = $('#quote-source');
+  source.href = data.sourceUrl;
+  source.hidden = false;
+}
+
 function renderProfile(profile) {
   if (!profile) { $('#profile-state').textContent = 'Profile unavailable'; return; }
   $('#profile-state').textContent = 'Public profile';
@@ -81,7 +101,8 @@ function renderProjects(projects) {
 
 async function getJson(path) { const response = await fetch(path, {headers: {'Accept':'application/json'}}); if (!response.ok) throw new Error(`${path} returned ${response.status}`); return response.json(); }
 async function loadSiteData() {
-  const [profile, contributions, stress, stack, repos] = await Promise.allSettled([getJson('/api/profile'), getJson('/api/contributions'), getJson('/api/stress'), getJson('/api/stack'), getJson('/api/repos')]);
+  const [quote, profile, contributions, stress, stack, repos] = await Promise.allSettled([getJson('/api/quote'), getJson('/api/profile'), getJson('/api/contributions'), getJson('/api/stress'), getJson('/api/stack'), getJson('/api/repos')]);
+  renderQuote(quote.status === 'fulfilled' ? quote.value : null);
   if (profile.status === 'fulfilled') renderProfile(profile.value); else { $('#profile-state').textContent = 'Add GitHub configuration'; $('#profile-bio').textContent = 'Set the public username in the Cloudflare Pages environment to load profile details.'; }
   if (contributions.status === 'fulfilled') renderContributions(contributions.value); else renderContributions(null);
   if (stress.status === 'fulfilled') renderStress(stress.value);
