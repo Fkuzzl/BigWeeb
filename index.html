@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A quiet project archive with selected work, GitHub activity, technology notes, and small browser games.">
+  <title>Selected Work — Project Archive</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header"><div class="page-width nav"><a class="wordmark" href="#top">Selected Work</a><nav aria-label="Primary navigation"><a href="#profile">Profile</a><a href="#stress">Stress</a><a href="#stack">Stack</a><a href="#work">Work</a><a href="games/">Games</a></nav></div></header>
+  <main id="top" class="page-width">
+    <section class="hero"><div><p class="eyebrow">An evolving project archive</p><h1>Things made with care, and what they taught.</h1></div><p class="hero-copy"><strong>About this collection</strong>Selected experiments, systems, and visual studies. The page updates from public GitHub information while keeping the presentation deliberately human and quiet.</p></section>
+
+    <section id="profile" class="profile-section section-rule" aria-labelledby="profile-title">
+      <div class="section-label"><span id="profile-title">GitHub profile</span><span id="profile-state">Loading profile</span></div>
+      <div class="profile-grid"><div class="profile-person"><div class="avatar-frame"><img id="profile-avatar" alt="" hidden><span id="avatar-fallback">?</span></div><div><p class="profile-kicker">Public profile</p><h2 id="profile-login">GitHub profile</h2><p id="profile-bio" class="profile-bio">Public profile information will appear here.</p><a id="profile-link" class="text-link" href="#" target="_blank" rel="noreferrer" hidden>Open GitHub profile →</a></div></div><div class="contribution-wrap"><div class="contribution-heading"><div><p class="profile-kicker">Contribution calendar</p><p id="contribution-total" class="big-stat">—</p></div><span id="contribution-period" class="muted">Public activity</span></div><div id="contribution-grid" class="contribution-grid" aria-label="GitHub contribution activity"></div><p id="contribution-message" class="muted small-copy">Loading activity…</p></div></div>
+    </section>
+
+    <section id="stress" class="stress-section section-rule" aria-labelledby="stress-title">
+      <div class="section-label"><span>Capacity note</span><span id="stress-freshness">Awaiting first sync</span></div>
+      <div class="stress-grid">
+        <div><p class="eyebrow">A deliberately small signal</p><h2 id="stress-title" class="section-title">Capacity, translated into pressure.</h2><p class="section-copy">A light-hearted view of weekly Codex usage. Only the proportion used and its update time are published—never account details or credentials.</p></div>
+        <div class="stress-reading" aria-live="polite">
+          <div class="stress-number"><span>Weekly stress index</span><strong id="stress-value">—</strong></div>
+          <progress id="stress-meter" class="stress-meter" max="100" value="0" aria-label="Weekly stress index" hidden></progress>
+          <div class="stress-scale" aria-hidden="true"><span>Quiet</span><span>Focused</span><span>Pressed</span></div>
+          <p id="stress-message" class="stress-message">The first reading will appear after the private local updater is connected.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="stack" class="stack-section section-rule" aria-labelledby="stack-title"><div class="section-label"><span id="stack-title">Language share</span><span>Across public projects</span></div><div class="stack-grid"><div><h2 class="section-title">The tools leave a pattern.</h2><p class="section-copy">A view of language share by repository bytes. It describes the shape of the projects, not time spent or skill level.</p></div><div id="stack-list" class="stack-list"><p class="muted">Loading language data…</p></div></div></section>
+
+    <section id="work" class="work-section section-rule" aria-labelledby="work-title"><div class="section-label"><span id="work-title">Selected projects</span><span>Recently updated</span></div><div id="project-grid" class="project-grid"><p class="muted">Loading public repositories…</p></div></section>
+
+    <section class="games-teaser section-rule" aria-labelledby="games-title"><div><p class="eyebrow">A small arcade below the archive</p><h2 id="games-title" class="section-title">Five ways to take a break.</h2><p class="section-copy">Short, self-contained games built into the same quiet space. No account, score table, or tracking required.</p></div><a class="round-link" href="games/" aria-label="Open the game collection">Explore games <span>↗</span></a></section>
+  </main>
+  <footer class="page-width site-footer"><span>Selected Work · A public project archive</span><span>No private data is displayed here.</span></footer>
+  <script src="app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "bigweeb",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/check.mjs && node --test",
+    "dev": "npm run build && wrangler pages dev dist",
+    "deploy": "npm run check && npm run build && wrangler pages deploy dist"
+  },
+  "devDependencies": {
+    "wrangler": "latest"
+  }
+}
