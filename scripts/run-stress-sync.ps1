@@ -10,6 +10,8 @@ $previousLogPath = Join-Path $logDirectory 'stress-sync.previous.log'
 $timestamp = [DateTimeOffset]::UtcNow.ToString('o')
 $exitCode = 1
 $messages = @()
+$maxAttempts = 3
+$retryDelaySeconds = 10
 
 function Resolve-CodexExecutable {
     $command = Get-Command codex -ErrorAction SilentlyContinue
@@ -39,8 +41,26 @@ try {
 
     $nodePath = (Get-Command node -ErrorAction Stop).Source
     $codexPath = Resolve-CodexExecutable
-    $messages = @(& $nodePath $syncScript --codex-path $codexPath 2>&1 | ForEach-Object { $_.ToString() })
-    $exitCode = $LASTEXITCODE
+    $failedAttempts = @()
+    for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
+        $attemptMessages = @(& $nodePath $syncScript --codex-path $codexPath 2>&1 | ForEach-Object { $_.ToString() })
+        $attemptExitCode = $LASTEXITCODE
+        if ($attemptExitCode -eq 0) {
+            $messages = $attemptMessages
+            $exitCode = 0
+            break
+        }
+
+        $attemptSummary = if ($attemptMessages.Count) { $attemptMessages -join ' | ' } else { 'Updater returned no output.' }
+        $failedAttempts += "Attempt $attempt/$maxAttempts failed: $attemptSummary"
+        if ($attempt -lt $maxAttempts) {
+            Start-Sleep -Seconds $retryDelaySeconds
+        }
+    }
+
+    if ($exitCode -ne 0) {
+        $messages = $failedAttempts
+    }
 } catch {
     $messages = @($_.Exception.Message)
     $exitCode = 1
