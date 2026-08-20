@@ -1,5 +1,8 @@
 [CmdletBinding()]
-param()
+param(
+    [Parameter(Mandatory)]
+    [string]$NodePath
+)
 
 $ErrorActionPreference = 'Stop'
 $projectRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -14,11 +17,6 @@ $maxAttempts = 3
 $retryDelaySeconds = 10
 
 function Resolve-CodexExecutable {
-    $command = Get-Command codex -ErrorAction SilentlyContinue
-    if ($command -and (Test-Path -LiteralPath $command.Source -PathType Leaf)) {
-        return $command.Source
-    }
-
     $package = Get-AppxPackage -Name 'OpenAI.Codex' -ErrorAction Stop |
         Sort-Object Version -Descending |
         Select-Object -First 1
@@ -39,12 +37,21 @@ try {
         Move-Item -LiteralPath $logPath -Destination $previousLogPath -Force
     }
 
-    $nodePath = (Get-Command node -ErrorAction Stop).Source
+    $nodePath = [System.IO.Path]::GetFullPath($NodePath)
+    if (-not (Test-Path -LiteralPath $nodePath -PathType Leaf)) {
+        throw "Pinned Node.js executable not found: $nodePath"
+    }
     $codexPath = Resolve-CodexExecutable
     $failedAttempts = @()
     for ($attempt = 1; $attempt -le $maxAttempts; $attempt++) {
-        $attemptMessages = @(& $nodePath $syncScript --codex-path $codexPath 2>&1 | ForEach-Object { $_.ToString() })
-        $attemptExitCode = $LASTEXITCODE
+        $previousErrorActionPreference = $ErrorActionPreference
+        try {
+            $ErrorActionPreference = 'Continue'
+            $attemptMessages = @(& $nodePath $syncScript --codex-path $codexPath 2>&1 | ForEach-Object { $_.ToString() })
+            $attemptExitCode = $LASTEXITCODE
+        } finally {
+            $ErrorActionPreference = $previousErrorActionPreference
+        }
         if ($attemptExitCode -eq 0) {
             $messages = $attemptMessages
             $exitCode = 0
