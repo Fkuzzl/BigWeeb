@@ -2,6 +2,8 @@
 
 An editorial Cloudflare Pages portfolio that presents selected public GitHub data and five self-contained browser games. It intentionally excludes email, location, company, follower counts, organizations, private repository names, and contact forms.
 
+The standalone `/marksix/` route is a bilingual Mark Six number laboratory. It creates valid six-number single entries with Web Crypto, stores up to 100 next-draw picks only in the visitor's browser, presents completed results as read-only official history, and keeps its separate six-plus-extra draw simulator clearly labeled as entertainment. It does not place bets, predict results, or claim affiliation with HKJC.
+
 The homepage retrieves one quote of the day through a server-side Pages Function. Visitors contact only BigWeeb; the Function requests ZenQuotes, validates a bounded JSON response, and caches the public quote until the next UTC day. The required ZenQuotes attribution remains visible beside the quotation.
 
 BigWeeb includes a local favicon, touch icon, canonical URL, and a 1200 × 630 social card. Link previews use only repository-owned assets and do not add analytics or third-party browser scripts.
@@ -90,3 +92,4 @@ Task results are recorded locally at `%LOCALAPPDATA%\BigWeeb\stress-sync.log`; t
 - A successful response can remain available as a stale fallback for up to seven days if GitHub is temporarily unavailable.
 - Language statistics use paginated GraphQL requests rather than one REST request per repository, keeping external subrequests bounded for Cloudflare Pages Functions.
 - If no cached data exists, the page shows a quiet unavailable state instead of invented content.
+- Mark Six data comes through `/api/marksix`, which normalizes the observed HKJC GraphQL responses, keeps next-draw and completed-result fields separate, caches fresh data for two minutes, and can serve the last valid response as explicitly stale for up to 24 hours. No API key is required, but HKJC may change or restrict its internal endpoint without notice.

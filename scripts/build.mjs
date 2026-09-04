@@ -9,7 +9,7 @@ if (dirname(output) !== root || basename(output) !== 'dist') throw new Error(`Un
 await rm(output, {recursive:true, force:true});
 await mkdir(output, {recursive:true});
 
-for (const entry of ['index.html','styles.css','app.js','_headers','assets','games']) {
+for (const entry of ['index.html','styles.css','app.js','_headers','assets','games','marksix']) {
   await cp(resolve(root, entry), resolve(output, entry), {recursive:true});
 }
 

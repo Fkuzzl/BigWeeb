@@ -12,6 +12,7 @@ const pages = [
   'games/breakout/index.html',
   'games/minesweeper/index.html',
   'games/2048/index.html',
+  'marksix/index.html',
 ];
 
 test('every public page carries the BigWeeb browser identity', async () => {

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generate Mark Six single-entry number sets, save picks locally for the next draw, and browse recent official results.">
+  <meta name="theme-color" content="#f3efe5">
+  <link rel="canonical" href="https://bigweeb.pages.dev/marksix/">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <title>Mark Six Lab — BigWeeb</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="marksix.css">
+</head>
+<body>
+  <header class="lab-header">
+    <div class="page-width lab-nav">
+      <a class="lab-back" href="../">← <span data-i18n="portfolio">Portfolio</span></a>
+      <a class="lab-identity" href="./" aria-current="page"><span class="lab-balls" aria-hidden="true"><i></i><i></i><i></i></span><strong>Mark Six Lab</strong></a>
+      <div class="language-toggle" role="group" aria-label="Language">
+        <button type="button" class="language-button" data-language="zh" lang="zh-HK">中文</button>
+        <button type="button" class="language-button" data-language="en">ENG</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-width marksix-shell">
+    <section class="marksix-hero" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow" data-i18n="eyebrow">Six numbers. One wildly richer daydream.</p>
+        <h1 id="page-title" data-i18n="title">Pick six. Rehearse your rich era.</h1>
+        <p class="marksix-intro" data-i18n="intro">Choose a line, briefly plan the yacht, then wait for the next official draw. Pure chance, zero prophecy.</p>
+      </div>
+      <div class="hero-aside">
+        <p data-i18n="disclaimer">Independent information and entertainment tool. Not affiliated with HKJC and not a prediction service.</p>
+      </div>
+    </section>
+
+    <div id="api-status" class="data-notice" role="status" aria-live="polite" aria-busy="true" data-i18n="loadingOfficial">Loading official draw information…</div>
+
+    <section class="official-grid section-rule" aria-labelledby="official-title">
+      <div class="section-label"><span id="official-title" data-i18n="officialInformation">Official information</span><a href="https://bet.hkjc.com/en/marksix/results" target="_blank" rel="noreferrer" data-i18n="officialSource">HKJC source ↗</a></div>
+      <article class="info-panel" aria-labelledby="next-title">
+        <p class="panel-kicker" data-i18n="nextDraw">Next draw</p>
+        <h2 id="next-title">—</h2>
+        <p id="next-event" class="event-name">—</p>
+        <dl id="next-details" class="data-list"></dl>
+      </article>
+      <article class="info-panel info-panel-result" aria-labelledby="latest-title">
+        <p class="panel-kicker" data-i18n="latestResult">Latest result</p>
+        <h2 id="latest-title">—</h2>
+        <div id="latest-balls" class="result-balls" aria-live="polite"></div>
+        <section class="prize-details" aria-labelledby="prize-heading">
+          <h3 id="prize-heading" data-i18n="prizeDividends">Prize dividends</h3>
+          <div id="prize-table"></div>
+        </section>
+      </article>
+    </section>
+
+    <section class="simulator-section section-rule" aria-labelledby="simulator-title">
+      <div class="section-label"><span data-i18n="entertainmentMode">Entertainment mode</span><span data-i18n="notTicket">Not a ticket entry</span></div>
+      <div class="simulator-grid">
+        <div><h2 id="simulator-title" class="section-title" data-i18n="simulatorTitle">Simulate a seven-ball result.</h2><p class="section-copy" data-i18n="simulatorCopy">Unlike Quick Pick, this draws six main numbers plus one extra number and cannot be saved as a ticket entry. It does not reproduce certified HKJC equipment or predict a result.</p><div class="action-row"><button id="run-simulator" type="button" class="solid-button" data-i18n="runDraw">Run draw</button><button id="clear-simulator" type="button" class="outline-button" data-i18n="clearHistory">Clear history</button></div></div>
+        <div class="simulator-stage"><div id="simulator-balls" class="result-balls result-balls-large" aria-live="polite"></div><p id="simulator-status" class="inline-status" role="status"></p></div>
+      </div>
+      <div id="simulator-history" class="simulator-history"></div>
+    </section>
+
+    <section class="picker-section section-rule" aria-labelledby="picker-title">
+      <div class="section-label"><span data-i18n="singleEntry">Single entry</span><span data-i18n="sixNumbersOnly">Six numbers only</span></div>
+      <div class="section-heading-row">
+        <div><h2 id="picker-title" class="section-title" data-i18n="quickPickTitle">Build a six-number entry.</h2><p class="section-copy" data-i18n="quickPickCopy">Choose six numbers manually, or use Quick Pick to create 1, 5, or 10 ticket lines you can save for the next draw.</p></div>
+        <div class="selection-reading"><span data-i18n="selected">Selected</span><strong><span id="selected-count">0</span>/6</strong></div>
+      </div>
+      <div id="number-grid" class="number-grid" role="group" aria-label="Select six numbers" data-i18n-label="selectSix"></div>
+      <div class="action-row">
+        <button id="clear-selection" type="button" class="outline-button" data-i18n="clear">Clear</button>
+        <button id="save-manual" type="button" class="solid-button" disabled data-i18n="saveSelection">Save selection</button>
+      </div>
+      <div class="quick-actions" role="group" aria-label="Quick Pick six-number entries" data-i18n-label="quickPickAria">
+        <span data-i18n="generate">Generate</span>
+        <button type="button" class="count-button" data-count="1" data-i18n="oneLine">1 line</button>
+        <button type="button" class="count-button" data-count="5" data-i18n="fiveLines">5 lines</button>
+        <button type="button" class="count-button" data-count="10" data-i18n="tenLines">10 lines</button>
+      </div>
+      <div id="quick-pick-stage" class="quick-pick-stage" hidden>
+        <span class="panel-kicker" data-i18n="quickPickReveal">Quick Pick reveal</span>
+        <div id="quick-pick-balls" class="result-balls result-balls-large" aria-hidden="true"></div>
+      </div>
+      <div id="candidate-actions" class="candidate-actions" hidden><button id="save-all" type="button" class="solid-button" data-i18n="saveAll">Save all</button><button id="copy-all" type="button" class="outline-button" data-i18n="copyAll">Copy all</button></div>
+      <div id="candidate-list" class="pick-list" aria-live="polite"></div>
+      <p id="picker-status" class="inline-status" role="status" aria-live="polite"></p>
+      <div class="saved-check-panel" aria-labelledby="saved-title">
+        <div class="saved-check-heading">
+          <div><p class="panel-kicker"><span data-i18n="browserStorage">Browser storage</span> · <span id="saved-count">0 / 100</span></p><h3 id="saved-title" data-i18n="savedTitle">Picks for the next draw.</h3><p data-i18n="savedCopy">Save your six-number ideas here before the next official draw. They stay in this browser only.</p></div>
+          <strong id="selected-result-label" class="selected-result-label">—</strong>
+        </div>
+        <div id="saved-list" class="saved-list"></div>
+        <p id="storage-status" class="inline-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section class="history-section section-rule" aria-labelledby="history-title">
+      <div class="section-label"><span data-i18n="officialHistory">Official history</span><span data-i18n="recentTen">Recent ten</span></div>
+      <h2 id="history-title" class="section-title" data-i18n="historyTitle">Recent results.</h2>
+      <p class="section-copy" data-i18n="historyCopy">Completed draws are shown here for reference.</p>
+      <div id="official-history" class="official-history"></div>
+    </section>
+
+    <aside class="responsible-note section-rule">
+      <p data-i18n="responsible">For adults 18 or above. Generated combinations do not improve the odds of winning. If gambling stops being enjoyable, stop and seek support.</p>
+    </aside>
+  </main>
+
+  <footer class="page-width site-footer"><span>BigWeeb · Mark Six Lab</span><a href="../" data-i18n="backHome">Back to archive →</a></footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
