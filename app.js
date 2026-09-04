@@ -7,7 +7,7 @@ function renderQuote(data) {
   const quote = $('#quote-text');
   quote.closest('blockquote').setAttribute('aria-busy', 'false');
   if (!data?.available || !data.quote || !data.author) {
-    quote.textContent = 'The daily thought is taking a quiet pause.';
+    quote.textContent = "Today's wisdom has taken the day off.";
     return;
   }
   quote.textContent = data.quote;
@@ -27,7 +27,7 @@ function renderProfile(profile) {
   if (!profile) { $('#profile-state').textContent = 'Profile unavailable'; return; }
   $('#profile-state').textContent = 'Public profile';
   $('#profile-login').textContent = `@${profile.login}`;
-  $('#profile-bio').textContent = profile.bio || 'A public collection of projects and experiments.';
+  $('#profile-bio').textContent = profile.bio || 'Public projects, experiments, and evidence that tabs were opened.';
   $('#profile-link').href = profile.profileUrl;
   $('#profile-link').hidden = false;
   const avatar = $('#profile-avatar'); avatar.src = profile.avatarUrl; avatar.alt = `Avatar for @${profile.login}`; avatar.hidden = false; $('#avatar-fallback').hidden = true;
@@ -35,7 +35,7 @@ function renderProfile(profile) {
 
 function renderContributions(data) {
   const grid = $('#contribution-grid'); grid.replaceChildren();
-  if (!data?.days?.length) { $('#contribution-message').textContent = 'Contribution activity unavailable.'; return; }
+  if (!data?.days?.length) { $('#contribution-message').textContent = 'GitHub activity is unavailable right now. The curtain appears stuck.'; return; }
   $('#contribution-total').textContent = `${data.totalContributions ?? 0}`;
   $('#contribution-period').textContent = data.period || 'Public activity';
   data.days.slice(-371).forEach((day) => { const cell = document.createElement('span'); cell.className = 'contribution-day'; cell.dataset.level = String(day.level ?? 0); cell.title = `${day.count} contribution${day.count === 1 ? '' : 's'} on ${day.date}`; cell.setAttribute('aria-label', cell.title); grid.append(cell); });
@@ -63,7 +63,7 @@ function renderStress(data) {
 
 function renderStack(data) {
   const list = $('#stack-list'); list.replaceChildren();
-  if (!data?.languages?.length) { list.innerHTML = '<p class="empty-state">Language data is not available yet.</p>'; return; }
+  if (!data?.languages?.length) { list.innerHTML = '<p class="empty-state">Language data is unavailable right now. The counting machine has opinions.</p>'; return; }
   data.languages.forEach((language) => {
     const row = document.createElement('div');
     const name = document.createElement('span');
@@ -85,12 +85,12 @@ function renderStack(data) {
 
 function renderProjects(projects) {
   const grid = $('#project-grid'); grid.replaceChildren();
-  if (!projects?.length) { grid.innerHTML = '<p class="empty-state">Connect a public GitHub username to show the latest projects.</p>'; return; }
+  if (!projects?.length) { grid.innerHTML = '<p class="empty-state">GitHub is offstage. Connect a public username to bring the latest projects back.</p>'; return; }
   projects.forEach((project) => {
     const article = document.createElement('article');
     article.className = 'project';
     const mark = (project.name || '?').slice(0, 1).toUpperCase();
-    article.innerHTML = `<div class="project-cover" data-mark="${escapeHtml(mark)}"></div><div class="project-meta"><span>${escapeHtml(project.language || 'Project')}</span><span>${escapeHtml(formatDate(project.updatedAt))}</span></div><h3>${escapeHtml(project.name)}</h3><p>${escapeHtml(project.description || 'A public project in progress.')}</p><a class="project-link" href="${escapeHtml(project.htmlUrl)}" target="_blank" rel="noreferrer">Open repository →</a>`;
+    article.innerHTML = `<div class="project-cover" data-mark="${escapeHtml(mark)}"></div><div class="project-meta"><span>${escapeHtml(project.language || 'Project')}</span><span>${escapeHtml(formatDate(project.updatedAt))}</span></div><h3>${escapeHtml(project.name)}</h3><p>${escapeHtml(project.description || 'Public work in progress. Probably with opinions.')}</p><a class="project-link" href="${escapeHtml(project.htmlUrl)}" target="_blank" rel="noreferrer">Open repository →</a>`;
     if (project.image) {
       const cover = article.querySelector('.project-cover');
       const image = document.createElement('img');
