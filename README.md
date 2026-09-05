@@ -2,7 +2,7 @@
 
 An editorial Cloudflare Pages portfolio that presents selected public GitHub data and five self-contained browser games. It intentionally excludes email, location, company, follower counts, organizations, private repository names, and contact forms.
 
-The standalone `/marksix/` route is a bilingual Mark Six number laboratory. It creates valid six-number single entries with Web Crypto, stores up to 100 next-draw picks only in the visitor's browser, presents completed results as read-only official history, and keeps its separate six-plus-extra draw simulator clearly labeled as entertainment. It does not place bets, predict results, or claim affiliation with HKJC.
+The standalone `/marksix/` route is a bilingual Mark Six number laboratory. It builds Single, Multiple, and Banker entries with Web Crypto; calculates component lines, ticket cost, first-prize coverage, and a clearly conditional sole-winning-unit return illustration; and stores up to 100 draw-bound entries only in the visitor's browser. Completed results settle saved entries combinatorially against official dividends without expanding millions of lines. Valid v1 picks migrate as unassigned Single entries, and the separate six-plus-extra simulator remains entertainment only. The route does not place bets, predict results, or claim affiliation with HKJC.
 
 The homepage retrieves one quote of the day through a server-side Pages Function. Visitors contact only BigWeeb; the Function requests ZenQuotes, validates a bounded JSON response, and caches the public quote until the next UTC day. The required ZenQuotes attribution remains visible beside the quotation.
 

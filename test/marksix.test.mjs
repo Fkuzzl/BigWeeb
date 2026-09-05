@@ -1,12 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  TOTAL_SINGLE_ENTRIES,
+  classifyEntry,
   classifyPick,
+  combination,
+  createRandomEntry,
   createQuickPick,
   createQuickPicks,
-  createSavedPick,
+  createSavedEntry,
   createSimulatedDraw,
+  entryCostHkd,
+  entryLineCount,
+  fillRandomNumbers,
+  firstPrizeCoverage,
+  isValidEntry,
   isValidPick,
+  jackpotIllustration,
   normalizeStoredState,
   secureRandomInt,
 } from '../marksix/logic.js';
@@ -64,6 +74,54 @@ test('Quick Pick and simulator produce valid distinct values', () => {
   assert.equal(draw.mainNumbers.includes(draw.extraNumber), false);
 });
 
+test('official Single, Multiple, and Banker examples calculate exact lines and costs', () => {
+  const examples = [
+    [{type: 'single', unitStakeHkd: 10, selections: [1, 2, 3, 4, 5, 6], bankers: [], legs: []}, 1, 10],
+    [{type: 'multiple', unitStakeHkd: 10, selections: [1, 2, 3, 4, 5, 6, 7], bankers: [], legs: []}, 7, 70],
+    [{type: 'multiple', unitStakeHkd: 5, selections: [1, 2, 3, 4, 5, 6, 7, 8], bankers: [], legs: []}, 28, 140],
+    [{type: 'banker', unitStakeHkd: 10, selections: [], bankers: [1, 2], legs: [3, 4, 5, 6, 7]}, 5, 50],
+    [{type: 'banker', unitStakeHkd: 5, selections: [], bankers: [1, 2, 3, 4, 5], legs: [6, 7]}, 2, 10],
+  ];
+  for (const [entry, lines, cost] of examples) {
+    assert.equal(isValidEntry(entry), true);
+    assert.equal(entryLineCount(entry), lines);
+    assert.equal(entryCostHkd(entry), cost);
+  }
+  const allNumbers = Array.from({length: 49}, (_, index) => index + 1);
+  const full = {type: 'multiple', unitStakeHkd: 10, selections: allNumbers, bankers: [], legs: []};
+  assert.equal(combination(49, 6), 13_983_816);
+  assert.equal(entryLineCount(full), TOTAL_SINGLE_ENTRIES);
+  assert.equal(entryCostHkd(full), 139_838_160);
+  assert.equal(firstPrizeCoverage(full).probability, 1);
+});
+
+test('Quick Pick fills each entry type without replacing manual choices', () => {
+  const filled = fillRandomNumbers([2, 9], 6, [], sequenceRandom());
+  assert.equal(filled.includes(2), true);
+  assert.equal(filled.includes(9), true);
+  const multiple = createRandomEntry('multiple', {selectionCount: 8, unitStakeHkd: 5}, sequenceRandom());
+  assert.equal(multiple.selections.length, 8);
+  assert.equal(isValidEntry(multiple), true);
+  const banker = createRandomEntry('banker', {bankerCount: 2, legCount: 5}, sequenceRandom());
+  assert.equal(banker.bankers.some((number) => banker.legs.includes(number)), false);
+  assert.equal(isValidEntry(banker), true);
+  assert.equal(isValidEntry({...banker, legs: [...banker.legs, banker.legs[0]]}), false);
+  assert.equal(isValidEntry({...banker, legs: [...banker.legs, banker.bankers[0]]}), false);
+});
+
+test('hypothetical return handles full and partial units, gain, zero, loss, and missing estimates', () => {
+  const single = {type: 'single', unitStakeHkd: 10, selections: [1, 2, 3, 4, 5, 6], bankers: [], legs: []};
+  assert.deepEqual(jackpotIllustration(single, null), null);
+  assert.equal(jackpotIllustration(single, 10).netHkd, 0);
+  assert.equal(jackpotIllustration(single, 20).gainPercent, 100);
+  const multiple7 = {type: 'multiple', unitStakeHkd: 5, selections: [1, 2, 3, 4, 5, 6, 7], bankers: [], legs: []};
+  const partial = jackpotIllustration(multiple7, 100);
+  assert.equal(partial.grossPayoutHkd, 50);
+  assert.equal(partial.costHkd, 35);
+  assert.equal(partial.netHkd, 15);
+  assert.equal(jackpotIllustration(multiple7, 20).gainPercent < 0, true);
+});
+
 test('ticket checking classifies all seven divisions and no prize', () => {
   const result = normalizeResult(resultDraw);
   const cases = [
@@ -76,17 +134,50 @@ test('ticket checking classifies all seven divisions and no prize', () => {
     [[4, 7, 8, 46, 48, 49], 7],
     [[1, 2, 3, 5, 6, 9], null],
   ];
-  for (const [pick, division] of cases) assert.equal(classifyPick(pick, result).division, division);
+  for (const [pick, division] of cases) {
+    assert.equal(classifyPick(pick, result).division, division);
+    const settled = classifyEntry({type: 'single', unitStakeHkd: 10, selections: pick, bankers: [], legs: []}, result);
+    assert.equal(settled.divisions.find((item) => item.count > 0)?.division ?? null, division);
+    assert.equal(settled.grossDividendHkd, division ? division * 100 : 0);
+  }
 });
 
-test('saved-state parsing validates records and enforces the cap', () => {
-  const valid = createSavedPick([1, 2, 3, 4, 5, 6], {id: 'one', label: '  My   line  ', createdAt: '2026-09-05T00:00:00.000Z'});
-  const state = normalizeStoredState(JSON.stringify({version: 1, language: 'zh', savedPicks: [valid, {id: 'bad', numbers: [1]}]}));
+test('Multiple and Banker settlement counts winning component entries without expansion', () => {
+  const result = normalizeResult(resultDraw);
+  const multiple = {type: 'multiple', unitStakeHkd: 10, selections: [4, 7, 8, 11, 26, 30, 42], bankers: [], legs: []};
+  const multipleResult = classifyEntry(multiple, result);
+  assert.equal(multipleResult.divisions.find(({division}) => division === 1).count, 1);
+  assert.equal(multipleResult.divisions.find(({division}) => division === 2).count, 6);
+  assert.equal(multipleResult.grossDividendHkd, 1_300);
+  assert.equal(multipleResult.netHkd, 1_230);
+
+  const banker = {type: 'banker', unitStakeHkd: 5, selections: [], bankers: [4, 7], legs: [8, 11, 26, 30, 42]};
+  const bankerResult = classifyEntry(banker, result);
+  assert.equal(bankerResult.divisions.find(({division}) => division === 1).count, 1);
+  assert.equal(bankerResult.divisions.find(({division}) => division === 2).count, 4);
+  assert.equal(bankerResult.grossDividendHkd, 450);
+  assert.equal(bankerResult.costHkd, 25);
+});
+
+test('v2 storage validates compact records and migrates v1 picks as unassigned entries', () => {
+  const valid = {id: 'one', numbers: [1, 2, 3, 4, 5, 6], label: '  My   line  ', createdAt: '2026-09-05T00:00:00.000Z'};
+  const legacy = JSON.stringify({version: 1, language: 'zh', savedPicks: [valid, {id: 'bad', numbers: [1]}]});
+  const state = normalizeStoredState(null, legacy);
   assert.equal(state.language, 'zh');
-  assert.equal(state.savedPicks.length, 1);
-  assert.equal(state.savedPicks[0].label, 'My line');
+  assert.equal(state.savedEntries.length, 1);
+  assert.equal(state.savedEntries[0].label, 'My line');
+  assert.equal(state.savedEntries[0].drawId, null);
+  assert.equal(state.migratedCount, 1);
   assert.equal(state.invalidCount, 1);
-  assert.deepEqual(normalizeStoredState('{broken'), {version: 1, language: null, savedPicks: [], invalidCount: 0});
+  assert.deepEqual(normalizeStoredState('{broken'), {version: 2, language: null, savedEntries: [], invalidCount: 0, migratedCount: 0});
+
+  const entry = createSavedEntry({type: 'multiple', unitStakeHkd: 5, selections: [1, 2, 3, 4, 5, 6, 7], bankers: [], legs: []}, {id: 'two', createdAt: '2026-09-05T00:00:00.000Z', drawId: '202696N'});
+  const v2 = normalizeStoredState(JSON.stringify({version: 2, language: 'en', savedEntries: [entry]}), legacy);
+  assert.equal(v2.savedEntries.length, 1);
+  assert.equal(v2.savedEntries[0].drawId, '202696N');
+  assert.equal(v2.migratedCount, 0);
+  const duplicateNumber = {...entry, id: 'duplicate', selections: [1, 2, 3, 4, 5, 6, 6]};
+  assert.equal(normalizeStoredState(JSON.stringify({version: 2, savedEntries: [duplicateNumber]})).savedEntries.length, 0);
 });
 
 test('HKJC normalization preserves field meanings and official formatting', () => {
@@ -123,7 +214,7 @@ test('invalid results are rejected instead of displayed', () => {
   assert.equal(normalizeNextDraw({...nextDraw, closeDate: '2026-02-30T21:15:00+08:00'}).closeAt, null);
 });
 
-test('page keeps next-draw picks separate from completed history and exposes dividends', async () => {
+test('page exposes entry tabs, live receipt, visible dividends, and draw-bound result checking', async () => {
   const [{readFile}, {fileURLToPath}, {dirname, resolve}] = await Promise.all([
     import('node:fs/promises'),
     import('node:url'),
@@ -137,7 +228,13 @@ test('page keeps next-draw picks separate from completed history and exposes div
   assert.ok(markup.indexOf('class="saved-check-panel"') < markup.indexOf('class="history-section'));
   assert.match(markup, /<section class="prize-details"/);
   assert.doesNotMatch(markup, /<details[^>]*prize-details/);
-  assert.doesNotMatch(client, /selectedResultId|data-result-id/);
+  assert.match(markup, /role="tablist"/);
+  assert.match(markup, /id="ticket-receipt"/);
+  assert.match(markup, /id="history-check-panel"/);
+  assert.match(client, /selectedResultId/);
+  assert.doesNotMatch(client, /Changing leg sets|每注拖腳組合/);
+  assert.match(client, /data-result-id/);
+  assert.match(client, /bigweeb:marksix:v2|STORAGE_KEY/);
 });
 
 test('HKJC fetch sends the required request boundary', async () => {

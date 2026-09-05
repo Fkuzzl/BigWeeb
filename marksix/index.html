@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Generate Mark Six single-entry number sets, save picks locally for the next draw, and browse recent official results.">
+  <meta name="description" content="Build Mark Six Single, Multiple, and Banker entries, calculate cost and first-prize chance, then check saved entries against official results.">
   <meta name="theme-color" content="#f3efe5">
   <link rel="canonical" href="https://bigweeb.pages.dev/marksix/">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -67,32 +67,74 @@
     </section>
 
     <section class="picker-section section-rule" aria-labelledby="picker-title">
-      <div class="section-label"><span data-i18n="singleEntry">Single entry</span><span data-i18n="sixNumbersOnly">Six numbers only</span></div>
+      <div class="section-label"><span data-i18n="entryBuilder">Entry builder</span><span data-i18n="officialOptions">HKJC-style options</span></div>
       <div class="section-heading-row">
-        <div><h2 id="picker-title" class="section-title" data-i18n="quickPickTitle">Build a six-number entry.</h2><p class="section-copy" data-i18n="quickPickCopy">Choose six numbers manually, or use Quick Pick to create 1, 5, or 10 ticket lines you can save for the next draw.</p></div>
-        <div class="selection-reading"><span data-i18n="selected">Selected</span><strong><span id="selected-count">0</span>/6</strong></div>
+        <div><h2 id="picker-title" class="section-title" data-i18n="builderTitle">Build the dream. See the invoice.</h2><p class="section-copy" data-i18n="builderCopy">Choose Single, Multiple, or Banker. We will count every component entry without printing a rainforest of lines.</p></div>
+        <div class="selection-reading"><span data-i18n="selected">Selected</span><strong id="selected-count">0 / 6</strong></div>
       </div>
-      <div id="number-grid" class="number-grid" role="group" aria-label="Select six numbers" data-i18n-label="selectSix"></div>
-      <div class="action-row">
-        <button id="clear-selection" type="button" class="outline-button" data-i18n="clear">Clear</button>
-        <button id="save-manual" type="button" class="solid-button" disabled data-i18n="saveSelection">Save selection</button>
+
+      <div class="entry-tabs" role="tablist" aria-label="Entry type" data-i18n-label="entryTypeAria">
+        <button id="tab-single" type="button" role="tab" aria-selected="true" aria-controls="entry-workspace" data-entry-type="single"><span data-i18n="single">Single</span><small data-i18n="singleHint">Pick 6</small></button>
+        <button id="tab-multiple" type="button" role="tab" aria-selected="false" aria-controls="entry-workspace" data-entry-type="multiple"><span data-i18n="multiple">Multiple</span><small data-i18n="multipleHint">Pick 7–49</small></button>
+        <button id="tab-banker" type="button" role="tab" aria-selected="false" aria-controls="entry-workspace" data-entry-type="banker"><span data-i18n="banker">Banker</span><small data-i18n="bankerHint">Bankers + legs</small></button>
       </div>
-      <div class="quick-actions" role="group" aria-label="Quick Pick six-number entries" data-i18n-label="quickPickAria">
-        <span data-i18n="generate">Generate</span>
-        <button type="button" class="count-button" data-count="1" data-i18n="oneLine">1 line</button>
-        <button type="button" class="count-button" data-count="5" data-i18n="fiveLines">5 lines</button>
-        <button type="button" class="count-button" data-count="10" data-i18n="tenLines">10 lines</button>
+
+      <div id="entry-workspace" class="entry-workspace" role="tabpanel" aria-labelledby="tab-single">
+        <div class="entry-controls">
+          <label id="multiple-count-control" hidden><span data-i18n="numberCount">Numbers</span><input id="multiple-count" type="number" min="7" max="49" value="7" inputmode="numeric"></label>
+          <label id="banker-count-control" hidden><span data-i18n="bankerCount">Bankers</span><input id="banker-count" type="number" min="1" max="5" value="2" inputmode="numeric"></label>
+          <label id="leg-count-control" hidden><span data-i18n="legCount">Legs</span><input id="leg-count" type="number" min="5" max="47" value="5" inputmode="numeric"></label>
+          <div id="banker-role-control" class="role-switch" role="group" aria-label="Choose banker or leg" data-i18n-label="bankerRoleAria" hidden>
+            <button type="button" data-banker-role="banker" aria-pressed="true"><span class="role-token">B</span><span data-i18n="bankers">Bankers</span></button>
+            <button type="button" data-banker-role="leg" aria-pressed="false"><span class="role-token">L</span><span data-i18n="legs">Legs</span></button>
+          </div>
+          <div id="stake-control" class="stake-switch" role="group" aria-label="Unit stake" data-i18n-label="stakeAria" hidden>
+            <span data-i18n="unitStake">Unit stake</span>
+            <button type="button" data-unit-stake="10" aria-pressed="true">HK$10</button>
+            <button type="button" data-unit-stake="5" aria-pressed="false">HK$5</button>
+          </div>
+        </div>
+
+        <div class="builder-layout">
+          <div>
+            <p id="selection-instruction" class="selection-instruction" data-i18n="singleInstruction">Choose exactly six numbers.</p>
+            <div id="number-grid" class="number-grid" role="group" aria-label="Select entry numbers" data-i18n-label="selectNumbers"></div>
+            <div class="action-row">
+              <button id="clear-selection" type="button" class="outline-button" data-i18n="clear">Clear</button>
+              <button id="random-fill" type="button" class="accent-button" data-i18n="quickFill">Quick Pick this entry</button>
+              <button id="save-manual" type="button" class="solid-button" disabled data-i18n="saveSelection">Save selection</button>
+            </div>
+          </div>
+
+          <aside id="ticket-receipt" class="ticket-receipt" aria-labelledby="receipt-title" aria-live="polite">
+            <p class="panel-kicker" data-i18n="liveReceipt">Live ticket receipt</p>
+            <h3 id="receipt-title" data-i18n="calculatedCost">Calculated ticket cost</h3>
+            <dl>
+              <div><dt data-i18n="betType">Bet type</dt><dd id="receipt-type">Single</dd></div>
+              <div><dt data-i18n="formula">Formula</dt><dd id="receipt-formula">1</dd></div>
+              <div><dt data-i18n="componentEntries">Component entries</dt><dd id="receipt-lines">—</dd></div>
+              <div><dt data-i18n="unitStake">Unit stake</dt><dd id="receipt-unit">HK$10</dd></div>
+              <div class="receipt-total"><dt data-i18n="calculatedCost">Calculated ticket cost</dt><dd id="receipt-cost">—</dd></div>
+              <div><dt data-i18n="firstPrizeChance">First-prize chance</dt><dd id="receipt-chance">—</dd></div>
+              <div><dt data-i18n="estimatedFund">Estimated 1st Division fund</dt><dd id="receipt-fund">—</dd></div>
+            </dl>
+            <p id="receipt-comment" class="receipt-comment"></p>
+            <div class="daydream-return"><strong data-i18n="daydreamLabel">If the daydream lands</strong><p id="jackpot-return">—</p><small data-i18n="soleWinnerNote">Illustration assumes one winning unit. The actual first-prize dividend depends on the number of winning units.</small></div>
+          </aside>
+        </div>
       </div>
-      <div id="quick-pick-stage" class="quick-pick-stage" hidden>
-        <span class="panel-kicker" data-i18n="quickPickReveal">Quick Pick reveal</span>
-        <div id="quick-pick-balls" class="result-balls result-balls-large" aria-hidden="true"></div>
+
+      <div id="single-batch" class="single-batch">
+        <div class="quick-actions" role="group" aria-label="Generate Single entries" data-i18n-label="quickPickAria"><span data-i18n="batchQuickPick">Batch Quick Pick</span><button type="button" class="count-button" data-count="1" data-i18n="oneLine">1 line</button><button type="button" class="count-button" data-count="5" data-i18n="fiveLines">5 lines</button><button type="button" class="count-button" data-count="10" data-i18n="tenLines">10 lines</button></div>
+        <div id="quick-pick-stage" class="quick-pick-stage" hidden><span class="panel-kicker" data-i18n="quickPickReveal">Quick Pick reveal</span><div id="quick-pick-balls" class="result-balls result-balls-large" aria-hidden="true"></div></div>
+        <div id="candidate-actions" class="candidate-actions" hidden><button id="save-all" type="button" class="solid-button" data-i18n="saveAll">Save all</button><button id="copy-all" type="button" class="outline-button" data-i18n="copyAll">Copy all</button></div>
+        <div id="candidate-list" class="pick-list" aria-live="polite"></div>
       </div>
-      <div id="candidate-actions" class="candidate-actions" hidden><button id="save-all" type="button" class="solid-button" data-i18n="saveAll">Save all</button><button id="copy-all" type="button" class="outline-button" data-i18n="copyAll">Copy all</button></div>
-      <div id="candidate-list" class="pick-list" aria-live="polite"></div>
       <p id="picker-status" class="inline-status" role="status" aria-live="polite"></p>
+
       <div class="saved-check-panel" aria-labelledby="saved-title">
         <div class="saved-check-heading">
-          <div><p class="panel-kicker"><span data-i18n="browserStorage">Browser storage</span> · <span id="saved-count">0 / 100</span></p><h3 id="saved-title" data-i18n="savedTitle">Picks for the next draw.</h3><p data-i18n="savedCopy">Save your six-number ideas here before the next official draw. They stay in this browser only.</p></div>
+          <div><p class="panel-kicker"><span data-i18n="browserStorage">Browser storage</span> · <span id="saved-count">0 / 100</span></p><h3 id="saved-title" data-i18n="savedTitle">Entries waiting for their draw.</h3><p data-i18n="savedCopy">New entries are tied to the next draw and stay in this browser only. Legacy entries need your confirmation before assignment.</p></div>
           <strong id="selected-result-label" class="selected-result-label">—</strong>
         </div>
         <div id="saved-list" class="saved-list"></div>
@@ -103,8 +145,9 @@
     <section class="history-section section-rule" aria-labelledby="history-title">
       <div class="section-label"><span data-i18n="officialHistory">Official history</span><span data-i18n="recentTen">Recent ten</span></div>
       <h2 id="history-title" class="section-title" data-i18n="historyTitle">Recent results.</h2>
-      <p class="section-copy" data-i18n="historyCopy">Completed draws are shown here for reference.</p>
+      <p class="section-copy" data-i18n="historyCopy">Choose a completed draw to check every saved Multiple or Banker component—without expanding millions of lines.</p>
       <div id="official-history" class="official-history"></div>
+      <div id="history-check-panel" class="history-check-panel" hidden></div>
     </section>
 
     <aside class="responsible-note section-rule">
